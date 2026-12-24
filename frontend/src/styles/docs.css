@@ -51,6 +51,8 @@
 .docs-sidebar a.active { color: var(--accent); background: var(--accent-wash-2); font-weight: 600; }
 
 /* ---------- Content / prose ---------- */
+/* Clear the sticky header when a link goes to a section. */
+.doc-body :is(h1, h2, h3, h4) { scroll-margin-top: 78px; }
 .docs-content { padding: 34px 0 80px; min-width: 0; }
 .doc { max-width: 760px; }
 .doc-lede { color: var(--ink-2); font-size: 1.08rem; }

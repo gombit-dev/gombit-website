@@ -3,8 +3,10 @@ import { Link, Outlet, useNavigate } from "react-router";
 import { useApiClient } from "../api/client";
 import { clearSession } from "../auth/session";
 import { generatedResources } from "../resources";
+import { appMeta, useHead } from "../seo/head";
 
 export function AppLayout() {
+  useHead(appMeta);
   const client = useApiClient();
   const navigate = useNavigate();
 

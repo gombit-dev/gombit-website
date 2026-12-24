@@ -4,15 +4,21 @@
     "pages": [
       {
         "slug": "installation",
-        "title": "Installation"
+        "title": "Installation",
+        "description": "Install the gombit CLI on Linux, macOS or Windows: prerequisites (Go, Node, Atlas, a C toolchain), checking the install with gombit doctor, and troubleshooting.",
+        "lastmod": "2026-11-22"
       },
       {
         "slug": "tutorial",
-        "title": "Tutorial"
+        "title": "Tutorial",
+        "description": "Build a task app with Gombit in about 45 minutes: a typed Go API, a migration, a generated TypeScript client, a React page, cookie login and the admin.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "cli",
-        "title": "CLI"
+        "title": "CLI",
+        "description": "Every gombit command and flag: new, dev, make resource, generate, db, openapi, client, worker, jobs, build --embed, doctor, upgrade and more.",
+        "lastmod": "2026-11-22"
       }
     ]
   },
@@ -21,39 +27,57 @@
     "pages": [
       {
         "slug": "configuration",
-        "title": "Configuration"
+        "title": "Configuration",
+        "description": "Typed configuration for a Gombit app: environment variables, defaults per environment, validation, and how secrets are redacted.",
+        "lastmod": "2026-11-22"
       },
       {
         "slug": "lifecycle",
-        "title": "Lifecycle"
+        "title": "Lifecycle",
+        "description": "How a Gombit app starts and stops: framework.New, OnStart and OnStop hooks, and graceful shutdown that drains requests in flight.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "health",
-        "title": "Health probes"
+        "title": "Health probes",
+        "description": "The /livez and /readyz probes every Gombit app serves, and what a load balancer or Kubernetes can rely on from each.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "routing",
-        "title": "Routing"
+        "title": "Routing",
+        "description": "Register your own routes in a Gombit app, with typed Huma handlers or on the raw Gin engine, next to the routes the framework mounts.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "logging",
-        "title": "Logging"
+        "title": "Logging",
+        "description": "Structured logging in Gombit with Zap: levels, the JSON output on stderr, choosing another sink, and the database's log.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "caching",
-        "title": "Caching"
+        "title": "Caching",
+        "description": "One cache interface over in-memory and Redis stores in a Go app: get, set, delete and atomic counters, with TTLs and key namespaces.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "storage",
-        "title": "Object storage"
+        "title": "Object storage",
+        "description": "Store files on local disk, in memory or in S3 behind one Go interface: streaming uploads, signed URLs, direct browser uploads and safe cleanup.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "jobs",
-        "title": "Background jobs"
+        "title": "Background jobs",
+        "description": "Typed background jobs in Go over sync, in-memory or Redis queues: workers, retries with backoff, delayed and unique jobs, failed-job tools and metrics.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "security",
-        "title": "Security headers"
+        "title": "Security headers",
+        "description": "The security headers Gombit sets on API responses and HTML pages, including the Content-Security-Policy of each, and why they differ.",
+        "lastmod": "2026-11-19"
       }
     ]
   },
@@ -62,23 +86,33 @@
     "pages": [
       {
         "slug": "database",
-        "title": "Database"
+        "title": "Database",
+        "description": "Use GORM with SQLite, PostgreSQL or MySQL in a Gombit app: drivers, pool defaults, how errors map to API responses, deletes, and what is tested on each.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "migrations",
-        "title": "Migrations"
+        "title": "Migrations",
+        "description": "Versioned SQL migrations generated from your GORM models with Atlas: make, review, apply, roll back, check and repair them with gombit db.",
+        "lastmod": "2026-11-22"
       },
       {
         "slug": "migration-safety",
-        "title": "Migration safety"
+        "title": "Migration safety",
+        "description": "Classify which migrations destroy data, record it in a manifest, and have a deployment verify it against the SQL before applying it.",
+        "lastmod": "2026-09-28"
       },
       {
         "slug": "validation",
-        "title": "Model validation & transactions"
+        "title": "Model validation & transactions",
+        "description": "Enforce domain rules once for both the API and the admin: model Validate hooks, transactions with app.Tx, and optimistic locking.",
+        "lastmod": "2026-09-28"
       },
       {
         "slug": "fields",
-        "title": "Field types"
+        "title": "Field types",
+        "description": "The field types a Gombit model can have, from strings, enums and UUIDs to files and relations, with their constraints and make resource tokens.",
+        "lastmod": "2026-11-19"
       }
     ]
   },
@@ -87,19 +121,27 @@
     "pages": [
       {
         "slug": "contract",
-        "title": "Contract & validation"
+        "title": "Contract & validation",
+        "description": "How Gombit types its HTTP API: Huma handlers, the data and error envelopes, validation tags, and how application errors map to status codes.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "app-contract",
-        "title": "Application contract"
+        "title": "Application contract",
+        "description": "A machine-readable description of a Gombit app that a deployment platform or CI reads to build, health-check and migrate it.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "openapi",
-        "title": "OpenAPI"
+        "title": "OpenAPI",
+        "description": "Gombit emits OpenAPI 3.1 from your Go handlers: the live document, the interactive /docs page, and writing the spec to disk.",
+        "lastmod": "2026-09-28"
       },
       {
         "slug": "typescript-client",
-        "title": "TypeScript client"
+        "title": "TypeScript client",
+        "description": "Generate TypeScript types and a typed fetch client from a Go API's OpenAPI document, and fail CI when the two drift apart.",
+        "lastmod": "2026-11-19"
       }
     ]
   },
@@ -108,15 +150,21 @@
     "pages": [
       {
         "slug": "frontend",
-        "title": "React frontend"
+        "title": "React frontend",
+        "description": "The Vite, React and TypeScript app that gombit new writes: its layout, routing, forms, the generated API client, and how login works.",
+        "lastmod": "2026-11-22"
       },
       {
         "slug": "frontend-mui",
-        "title": "MUI preset"
+        "title": "MUI preset",
+        "description": "Scaffold a Gombit frontend with Material UI: what --ui mui generates, how list and form pages look, and how it works with either auth mode.",
+        "lastmod": "2026-08-29"
       },
       {
         "slug": "deployment",
-        "title": "Deployment"
+        "title": "Deployment",
+        "description": "Ship a Gombit app as a single Go binary with its React frontend embedded, or deploy the API and the frontend separately.",
+        "lastmod": "2026-11-19"
       }
     ]
   },
@@ -125,15 +173,21 @@
     "pages": [
       {
         "slug": "authentication",
-        "title": "Authentication & accounts"
+        "title": "Authentication & accounts",
+        "description": "Accounts in a Go app with Gombit: login and refresh tokens, sessions, email verification, password reset, MFA, OIDC sign-in, throttling and an audit trail.",
+        "lastmod": "2026-11-22"
       },
       {
         "slug": "authentication-cookie",
-        "title": "Cookie auth & CSRF"
+        "title": "Cookie auth & CSRF",
+        "description": "HttpOnly cookie sessions with CSRF protection in Gombit: the threat model, the endpoints, webhook exemptions and configuration.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "admin",
-        "title": "Admin"
+        "title": "Admin",
+        "description": "A Django-style admin for Go: register a GORM model and get list, search, create, edit and delete pages at /admin/, with permissions and groups.",
+        "lastmod": "2026-11-22"
       }
     ]
   },
@@ -142,7 +196,9 @@
     "pages": [
       {
         "slug": "fault-injection",
-        "title": "Fault injection & chaos"
+        "title": "Fault injection & chaos",
+        "description": "How Gombit is tested against failing databases, dropped connections and dead dependencies, and how to run the fault and chaos suites.",
+        "lastmod": "2026-11-19"
       }
     ]
   },
@@ -151,19 +207,27 @@
     "pages": [
       {
         "slug": "upgrade",
-        "title": "Upgrading Gombit"
+        "title": "Upgrading Gombit",
+        "description": "Upgrade a Gombit app between framework versions: plan it with a dry run, apply it, then fix deprecated APIs, configuration and generated code.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "upgrade-notes",
-        "title": "Upgrade notes"
+        "title": "Upgrade notes",
+        "description": "What each Gombit release asks of an app that upgrades to it: breaking changes, manual steps and new defaults, newest release first.",
+        "lastmod": "2026-11-22"
       },
       {
         "slug": "compatibility",
-        "title": "Compatibility policy"
+        "title": "Compatibility policy",
+        "description": "What a Gombit release may change, how deprecations are announced, and how long upgrade rules and codemods are supported.",
+        "lastmod": "2026-11-19"
       },
       {
         "slug": "model-first-resources",
-        "title": "Model-first resources (v0.2)"
+        "title": "Model-first resources (v0.2)",
+        "description": "Move resources with a hand-edited handler.go to the model-first layout, where the DTOs and CRUD handlers are generated from the model.",
+        "lastmod": "2026-09-28"
       }
     ]
   }

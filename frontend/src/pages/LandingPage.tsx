@@ -1,5 +1,6 @@
 import { ReleasesSection } from "../components/ReleasesSection";
 import mascotUrl from "../assets/mascot.png";
+import { landingMeta, useHead } from "../seo/head";
 import "../styles/landing.css";
 
 const REPO = "https://github.com/gombit-dev/gombit";
@@ -24,6 +25,7 @@ const compareRows: Array<[string, string]> = [
 ];
 
 export function LandingPage() {
+  useHead(landingMeta);
   return (
     <div className="landing">
       <header className="site-header">
@@ -203,6 +205,7 @@ export function LandingPage() {
           <nav>
             <a href={REPO}>GitHub</a>
             <a href="/guide">Docs</a>
+            <a href="/releases">Releases</a>
             <a href={`${REPO}/blob/main/LICENSE`}>License</a>
           </nav>
         </div>

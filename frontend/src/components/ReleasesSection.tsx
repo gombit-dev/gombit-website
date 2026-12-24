@@ -37,7 +37,7 @@ export function ReleasesSection() {
     let cancelled = false;
     void (async () => {
       try {
-        // Only the latest release is shown; older ones live on GitHub ("All
+        // Only the latest release is shown; older ones are on /releases ("All
         // releases"). published_at is the model's sortable field.
         const listed = await unwrap(
           await client.GET("/api/v1/releases", {
@@ -115,11 +115,11 @@ function FeaturedRelease({ release }: { release: ReleaseRow }) {
       )}
 
       <div className="release-foot">
-        <a href={release.url || "#"}>
+        <a href={`/releases/${encodeURIComponent(String(release.tag))}`}>
           Read the full release notes
           <Arrow />
         </a>
-        <a className="all" href="https://github.com/gombit-dev/gombit/releases">All releases</a>
+        <a className="all" href="/releases">All releases</a>
       </div>
     </article>
   );

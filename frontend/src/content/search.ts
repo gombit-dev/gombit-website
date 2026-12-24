@@ -2,7 +2,8 @@
 // docs chunk (import.meta.glob in ./docs). No index files, no network — the
 // content is in memory, so search is instant. Ranking weights title and heading
 // hits above body hits; results carry a snippet around the first match.
-import { flatDocs, getDocSource } from "./docs";
+import { getDocSource } from "./docs";
+import { flatDocs } from "./docs-nav";
 
 type IndexedDoc = {
   slug: string;

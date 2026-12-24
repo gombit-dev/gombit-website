@@ -6,6 +6,7 @@ import { bootstrapCSRF, useApiClient } from "../api/client";
 import { applyContractErrors } from "../api/formErrors";
 import { unwrap } from "../api/generated/client";
 import { setAuthenticated } from "../auth/session";
+import { appMeta, useHead } from "../seo/head";
 
 type LoginValues = {
   email: string;
@@ -13,6 +14,7 @@ type LoginValues = {
 };
 
 export function LoginPage() {
+  useHead(appMeta);
   const client = useApiClient();
   const navigate = useNavigate();
   const [status, setStatus] = useState("");

@@ -15,9 +15,16 @@ batteries-included web framework for Go. The site is itself a Gombit app
 (**dogfood**): every claim the landing page makes about Gombit should be true of
 the code serving it.
 
-- **`/`**: landing page, prerendered to static HTML at build time, then hydrated.
+- **`/`**: landing page.
 - **`/guide`**: framework docs **synced** from the `gombit` repo (not authored here).
 - **`/benchmarks`**: the framework README's generated benchmark block.
+- Every page above is prerendered to its own HTML file at build time, with its own
+  title, description, canonical URL and social tags, then hydrated.
+- **`/releases`, `/releases/<tag>`**: release notes, rendered by the server (they
+  arrive after the build).
+- **`/sitemap.xml`** (an index of `sitemap-pages.xml`, built, and
+  `sitemap-releases.xml`, served), **`/robots.txt`**, and **`/llms.txt`** with each
+  docs page as markdown at `/guide/<slug>.md`.
 - **Releases section**: a GitHub `release` webhook ingests each gombit release
   into SQLite and generates a TL;DR with xAI Grok; the landing page reads it
   through the generated TypeScript client. Releases are managed in `/admin/`.
@@ -33,14 +40,18 @@ the code serving it.
 | `internal/release/*.gen.go` | **Generated** by `gombit generate` from `release.go`; `hooks.go` is seed-once and app-owned |
 | `internal/product/` | Scaffold example resource (hand-written handler) |
 | `internal/platform/` | DB open + `AutoMigrate` model list (also the migration model registry) |
-| `internal/web/` | Embed target for `gombit build --embed` (`static/` is build output) |
+| `internal/release/pages.go`, `pages.gohtml` | `/releases` pages and their sitemap, server-rendered into the frontend's `release-shell.html` |
+| `internal/web/` | Embed target for `gombit build --embed` (`static/` is build output); `pages.go` serves a prerendered page per URL and real 404s |
 | `database/migrations/` | Reviewed Atlas SQL, `atlas.sum`, `models.json` registry |
 | `openapi.json` | **Generated** committed OpenAPI 3.1 document |
 | `frontend/src/api/generated/` | **Generated** TypeScript client |
 | `frontend/src/content/docs/`, `docs-manifest.json`, `benchmarks.md` | **Generated** by `frontend/scripts/sync-docs.mjs` |
 | `frontend/src/pages/LandingPage.tsx`, `styles/landing.css` | The landing page (hand-written) |
 | `frontend/src/pages/Docs*.tsx`, `content/docs.ts`, `content/search.ts` | Docs renderer, sidebar, client-side search |
-| `frontend/src/entry-server.tsx`, `scripts/prerender.mjs` | Build-time prerender of `/` |
+| `frontend/src/seo/` | The list of indexable pages (`pages.ts`), and their `<head>` |
+| `frontend/src/entry-server.tsx`, `scripts/prerender.mjs` | Build-time prerender of every page, the sitemap, `404.html`, `llms.txt` |
+| `frontend/scripts/check-site.mjs` | Checks the build as a crawler reads it (`pnpm check:site`, in CI) |
+| `frontend/public/og.png` | Social preview image, 1200×630 (mascot: see `brand/NOTICE`) |
 | `deploy/docker-entrypoint.sh`, `Dockerfile`, `fly.toml` | Production image and Fly.io config |
 | `scripts/backfill-releases.sh` | Replays past gombit releases through the live webhook |
 | `mocks/` | Static design mock; not served |
@@ -49,8 +60,8 @@ the code serving it.
 
 - **Never hand-edit generated files.** Change the source and regenerate:
   - Synced docs: fix the page upstream in `gombit/docs/`, then re-sync. To add or
-    retitle a page, edit `GROUPS` in `frontend/scripts/sync-docs.mjs` (and keep
-    DESIGN.md §5 in step).
+    retitle a page, or change its search description, edit `GROUPS` in
+    `frontend/scripts/sync-docs.mjs` (and keep DESIGN.md §5 in step).
   - `internal/release/*.gen.go`: edit the model, run `gombit generate`.
   - `openapi.json` + `frontend/src/api/generated/`: regenerate from the running
     app (`gombit client check --url …/openapi.json --write`).
@@ -67,10 +78,15 @@ the code serving it.
 - **The frontend calls first-party JSON endpoints through the generated
   client only.** No hand-written `fetch` to `/api/**`. `unwrap` returns
   `T | undefined`: narrow before reading fields.
-- **The landing page must stay prerenderable.** `LandingPage` and everything it
-  imports render in Node at build time: no `window`/`document` at module scope
+- **A new public page goes in `frontend/src/seo/pages.ts`.** That is what
+  prerenders it and puts it in the sitemap. A URL in neither that list nor
+  `web.Pages`'s client paths (`cmd/server/main.go`) is a 404.
+- **Never put a canonical URL in `frontend/index.html`.** The prerender writes one
+  per page; one in the template would call every page a copy of another.
+- **Public pages must stay prerenderable.** They and everything they import
+  render in Node at build time: no `window`/`document` at module scope
   or during render (effects are fine), and the server markup must match the
-  client's first render at `/`. Keep the docs subsystem lazy-loaded; never
+  client's first render of that path. Keep the docs subsystem lazy-loaded; never
   import docs content into the landing bundle.
 - **Landing claims follow the shipped release.** Only advertise what the pinned
   gombit release ships, and update the cards / compare table / meta
@@ -118,7 +134,7 @@ golangci-lint run               # CI pins v2.11.3
 gombit client check --url http://127.0.0.1:8080/openapi.json
 
 # Frontend checks
-cd frontend && pnpm install --frozen-lockfile && pnpm typecheck && pnpm build
+cd frontend && pnpm install --frozen-lockfile && pnpm typecheck && pnpm build && pnpm check:site
 
 # Single-binary production build
 gombit build --embed && ./bin/server
