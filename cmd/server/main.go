@@ -51,6 +51,7 @@ func main() {
 	// Read-only release API; ingestion is via the webhook, editing via admin.
 	release.RegisterPublic(app)
 	release.RegisterWebhook(app)
+	release.RegisterPages(app, web.FS())
 
 	// Manage releases (and their AI TL;DRs) through the runtime admin.
 	if err := admin.Register(app, release.Release{}, admin.Options{
@@ -61,6 +62,10 @@ func main() {
 	}); err != nil {
 		log.Fatal(err)
 	}
+
+	// After every route: it answers what none of them matched. The client's
+	// router owns /login and /app; anything else unknown is a 404.
+	app.Router().Use(web.Pages(web.FS(), "/login", "/app"))
 
 	if err := framework.Run(app); err != nil {
 		log.Fatal(err)

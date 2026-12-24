@@ -542,9 +542,10 @@ nightly `fly volumes snapshot`). Low stakes — content is reproducible from the
 - Title/description tuned to **"Django for Go" / "batteries-included Go web
   framework."** That phrase is the search and word-of-mouth hook — own it.
 - Per-page `<title>`/meta; Open Graph + Twitter cards with the OG image (§10);
-  `sitemap.xml` (Astro built-in) and `robots.txt`.
+  `sitemap.xml` and `robots.txt`. *Built:* `frontend/src/seo/`,
+  `frontend/scripts/prerender.mjs`, `internal/release/pages.go`.
 - Semantic HTML, real headings, alt text (accessibility + SEO). Docs get
-  structured, canonical URLs (`/docs/<slug>`), stable across releases.
+  structured, canonical URLs (`/guide/<slug>`), stable across releases.
 - Pagefind static search index for docs — no external search service.
 
 ---

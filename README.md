@@ -26,6 +26,9 @@ single-binary deploy — are all *running the site you're reading it on*.
   pipeline and client-side search, code-split so it never weighs down the
   landing bundle. `/benchmarks` renders the framework README's generated
   benchmark results.
+- **Readable without JavaScript** — every page is prerendered to its own HTML at
+  build time (`frontend/scripts/prerender.mjs`), with a sitemap, structured data,
+  social tags and `/llms.txt`. The server renders `/releases` from the database.
 - **Upgraded with its own tooling** — framework bumps go through
   `gombit upgrade` (plan, codemods, config, schema, contract).
 - **Prerendered landing** — a small Vite SSR pass renders the landing route to

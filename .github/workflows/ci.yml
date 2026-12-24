@@ -72,6 +72,9 @@ jobs:
       # `pnpm build` = tsc --noEmit + the client SPA build + the SSR build +
       # the prerender pass — the same production frontend the embed produces.
       - run: pnpm build
+      # Every page in the sitemap exists, with its own title, description and
+      # canonical URL, and no link inside the site is broken.
+      - run: pnpm check:site
 
   integration:
     name: Build, test, contract drift, embed
@@ -148,6 +151,29 @@ jobs:
       # go build. Proves what deploy.yml's Dockerfile ships actually assembles.
       - name: Embedded production build
         run: gombit build --embed
+
+      # What a crawler gets from that binary: the sitemap and robots.txt as
+      # themselves, a page's own HTML, and a 404 for a page that is not there.
+      - name: Embedded site answers crawlers
+        run: |
+          ./bin/server > server.log 2>&1 &
+          trap "kill $!" EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8080/readyz >/dev/null && break
+            sleep 1
+          done
+          expect() { # path, status and content type, text in the body
+            got="$(curl -s -o body -w '%{http_code} %{content_type}' "http://127.0.0.1:8080$1")"
+            case "$got" in "$2"*) ;; *) echo "$1: got $got, want $2"; cat server.log; exit 1 ;; esac
+            grep -q "$3" body || { echo "$1: no '$3' in the body"; exit 1; }
+          }
+          expect /robots.txt "200 text/plain" "Sitemap: https://gombit.dev/sitemap.xml"
+          expect /sitemap.xml "200 text/xml" "sitemap-releases.xml"
+          expect /sitemap-pages.xml "200 text/xml" "https://gombit.dev/guide/installation"
+          expect /sitemap-releases.xml "200 application/xml" "https://gombit.dev/releases"
+          expect /guide/installation "200 text/html" "<title>Installation"
+          expect /releases "200 text/html" "<title>Releases"
+          expect /guide/nope "404 text/html" "Page not found"
 
   security:
     name: Security scanning

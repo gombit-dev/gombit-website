@@ -4,7 +4,9 @@ go 1.26.10
 
 require (
 	github.com/danielgtaylor/huma/v2 v2.41.0
+	github.com/gin-gonic/gin v1.12.0
 	github.com/gombit-dev/gombit v0.10.0
+	github.com/yuin/goldmark v1.8.8
 	gorm.io/gorm v1.31.2
 )
 
@@ -44,7 +46,6 @@ require (
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gin-contrib/sse v1.2.1 // indirect
-	github.com/gin-gonic/gin v1.12.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-openapi/inflect v0.19.0 // indirect

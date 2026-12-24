@@ -1,0 +1,26 @@
+{{define "head"}}<title>{{.Title}}</title>
+    <meta name="description" content="{{.Description}}">
+    <link rel="canonical" href="{{.URL}}">
+    <meta property="og:site_name" content="Gombit">
+    <meta property="og:type" content="{{if .Release}}article{{else}}website{{end}}">
+    <meta property="og:title" content="{{.Title}}">
+    <meta property="og:description" content="{{.Description}}">
+    <meta property="og:url" content="{{.URL}}">
+    <meta property="og:image" content="{{.Image}}">
+    <meta name="twitter:card" content="summary_large_image">{{end}}
+
+{{define "list"}}<h1>Releases</h1>
+{{range .Releases}}<h2><a href="/releases/{{.Tag}}">{{.Tag}}</a></h2>
+<p>{{.Published}}</p>
+{{template "summary" .}}{{else}}<p>No releases published yet.</p>
+{{end}}{{end}}
+
+{{define "show"}}{{with .Release}}<h1>Gombit {{.Tag}}</h1>
+<p>Released {{.Published}} · <a href="{{.Url}}">On GitHub</a> · <a href="/guide/upgrade-notes">Upgrade notes</a> · <a href="/releases">All releases</a></p>
+{{with .Summary}}<h2>Summary</h2>
+<ul>{{range .}}<li>{{.}}</li>{{end}}</ul>
+<p><small>Summarized by AI from the notes below.</small></p>
+{{end}}{{end}}{{.Notes}}{{end}}
+
+{{define "summary"}}{{with .Summary}}<ul>{{range .}}<li>{{.}}</li>{{end}}</ul>
+{{end}}{{end}}

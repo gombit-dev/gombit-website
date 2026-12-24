@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 
-import { docGroups } from "../content/docs";
+import { docGroups } from "../content/docs-nav";
 import { searchDocs } from "../content/search";
 import "../styles/docs.css";
 
@@ -60,6 +60,7 @@ export function DocsLayout() {
           <DocsSearch />
           <nav className="docs-topnav">
             <NavLink to="/guide" end className={({ isActive }) => (isActive ? "active" : "")}>Docs</NavLink>
+            <a href="/releases">Releases</a>
             <a href="https://github.com/gombit-dev/gombit">GitHub</a>
           </nav>
         </div>

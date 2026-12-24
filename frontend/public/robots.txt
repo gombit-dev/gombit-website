@@ -1,0 +1,8 @@
+# /api/ and /assets/ stay open: search engines fetch them to render pages.
+User-agent: *
+Disallow: /admin/
+Disallow: /app$
+Disallow: /app/
+Disallow: /login
+
+Sitemap: https://gombit.dev/sitemap.xml

@@ -47,6 +47,7 @@ const proxy: Record<string, { target: string; changeOrigin: boolean }> = {
   "/openapi.json": { target: backend, changeOrigin: true },
   "/docs": { target: backend, changeOrigin: true },
   "/admin": { target: backend, changeOrigin: true },
+  "/releases": { target: backend, changeOrigin: true },
 };
 if (apiPrefix !== "/" && apiPrefix !== "/api" && !apiPrefix.startsWith("/api/")) {
   proxy[apiPrefix] = { target: backend, changeOrigin: true };
@@ -54,6 +55,9 @@ if (apiPrefix !== "/" && apiPrefix !== "/api" && !apiPrefix.startsWith("/api/"))
 
 export default defineConfig({
   plugins: [react(), injectAPIPrefix()],
+  // scripts/prerender.mjs reads which stylesheets a lazy route needs, then
+  // removes the manifest from the build.
+  build: { manifest: true },
   server: {
     host,
     port,

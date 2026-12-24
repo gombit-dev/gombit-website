@@ -1,24 +1,48 @@
-import { useMemo, type MouseEvent } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
-import { marked } from "marked";
+import { useEffect, useMemo, type MouseEvent } from "react";
+import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 
-import { docNav, getDocSource } from "../content/docs";
-
-marked.setOptions({ gfm: true });
+import { getDocSource } from "../content/docs";
+import { docNav, findDoc, type DocPage } from "../content/docs-nav";
+import { renderMarkdown } from "../content/markdown";
+import { useHead } from "../seo/head";
+import { docMeta } from "../seo/pages";
+import { NotFound } from "./NotFoundPage";
 
 export function DocsPage() {
   const { slug = "" } = useParams();
-  const navigate = useNavigate();
+  const doc = findDoc(slug);
   const source = getDocSource(slug);
-  const html = useMemo(() => (source ? (marked.parse(source) as string) : ""), [source]);
 
-  if (!source) {
-    return <Navigate to="/guide" replace />;
+  if (!doc || source === undefined) {
+    return (
+      <article className="doc">
+        <NotFound />
+      </article>
+    );
   }
+  return <Doc key={slug} doc={doc} source={source} />;
+}
 
-  const { prev, next } = docNav(slug);
+function Doc({ doc, source }: { doc: DocPage; source: string }) {
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const navigationType = useNavigationType();
+  const meta = useMemo(() => docMeta(doc), [doc]);
+  const html = useMemo(() => renderMarkdown(source), [source]);
+  const { prev, next } = docNav(doc.slug);
+  useHead(meta);
 
-  // Keep in-app doc links (rewritten to /docs/... by sync-docs) as SPA
+  // A client-side navigation neither goes to the link's section nor starts the
+  // new page at its top. Back and forward keep the browser's own position.
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    } else if (navigationType === "PUSH") {
+      window.scrollTo(0, 0);
+    }
+  }, [hash, navigationType]);
+
+  // Keep in-app doc links (rewritten to /guide/... by sync-docs) as SPA
   // navigations instead of full reloads; leave anchors and external links alone.
   function onClick(event: MouseEvent<HTMLDivElement>) {
     const anchor = (event.target as HTMLElement).closest("a");

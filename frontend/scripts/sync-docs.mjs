@@ -14,83 +14,274 @@ import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const docsSrc = process.env.GOMBIT_DOCS_DIR ?? resolve(root, "../../gombit/docs");
 const outDir = resolve(root, "src/content/docs");
+const manifestPath = resolve(root, "src/content/docs-manifest.json");
 const REPO = "https://github.com/gombit-dev/gombit";
 
 // Canonical docs IA (DESIGN.md §5). source = filename in gombit/docs (no .md).
+// description is what search results and link previews show under the title: say
+// what the page helps with, in at most 160 characters.
 const GROUPS = [
   {
     title: "Getting started",
     pages: [
-      { slug: "installation", source: "installation", title: "Installation" },
-      { slug: "tutorial", source: "tutorial", title: "Tutorial" },
-      { slug: "cli", source: "cli", title: "CLI" },
+      {
+        slug: "installation",
+        source: "installation",
+        title: "Installation",
+        description:
+          "Install the gombit CLI on Linux, macOS or Windows: prerequisites (Go, Node, Atlas, a C toolchain), checking the install with gombit doctor, and troubleshooting.",
+      },
+      {
+        slug: "tutorial",
+        source: "tutorial",
+        title: "Tutorial",
+        description:
+          "Build a task app with Gombit in about 45 minutes: a typed Go API, a migration, a generated TypeScript client, a React page, cookie login and the admin.",
+      },
+      {
+        slug: "cli",
+        source: "cli",
+        title: "CLI",
+        description:
+          "Every gombit command and flag: new, dev, make resource, generate, db, openapi, client, worker, jobs, build --embed, doctor, upgrade and more.",
+      },
     ],
   },
   {
     title: "Runtime",
     pages: [
-      { slug: "configuration", source: "config", title: "Configuration" },
-      { slug: "lifecycle", source: "lifecycle", title: "Lifecycle" },
-      { slug: "health", source: "health", title: "Health probes" },
-      { slug: "routing", source: "router", title: "Routing" },
-      { slug: "logging", source: "logging", title: "Logging" },
-      { slug: "caching", source: "cache", title: "Caching" },
-      { slug: "storage", source: "storage", title: "Object storage" },
-      { slug: "jobs", source: "jobs", title: "Background jobs" },
-      { slug: "security", source: "security", title: "Security headers" },
+      {
+        slug: "configuration",
+        source: "config",
+        title: "Configuration",
+        description:
+          "Typed configuration for a Gombit app: environment variables, defaults per environment, validation, and how secrets are redacted.",
+      },
+      {
+        slug: "lifecycle",
+        source: "lifecycle",
+        title: "Lifecycle",
+        description:
+          "How a Gombit app starts and stops: framework.New, OnStart and OnStop hooks, and graceful shutdown that drains requests in flight.",
+      },
+      {
+        slug: "health",
+        source: "health",
+        title: "Health probes",
+        description:
+          "The /livez and /readyz probes every Gombit app serves, and what a load balancer or Kubernetes can rely on from each.",
+      },
+      {
+        slug: "routing",
+        source: "router",
+        title: "Routing",
+        description:
+          "Register your own routes in a Gombit app, with typed Huma handlers or on the raw Gin engine, next to the routes the framework mounts.",
+      },
+      {
+        slug: "logging",
+        source: "logging",
+        title: "Logging",
+        description:
+          "Structured logging in Gombit with Zap: levels, the JSON output on stderr, choosing another sink, and the database's log.",
+      },
+      {
+        slug: "caching",
+        source: "cache",
+        title: "Caching",
+        description:
+          "One cache interface over in-memory and Redis stores in a Go app: get, set, delete and atomic counters, with TTLs and key namespaces.",
+      },
+      {
+        slug: "storage",
+        source: "storage",
+        title: "Object storage",
+        description:
+          "Store files on local disk, in memory or in S3 behind one Go interface: streaming uploads, signed URLs, direct browser uploads and safe cleanup.",
+      },
+      {
+        slug: "jobs",
+        source: "jobs",
+        title: "Background jobs",
+        description:
+          "Typed background jobs in Go over sync, in-memory or Redis queues: workers, retries with backoff, delayed and unique jobs, failed-job tools and metrics.",
+      },
+      {
+        slug: "security",
+        source: "security",
+        title: "Security headers",
+        description:
+          "The security headers Gombit sets on API responses and HTML pages, including the Content-Security-Policy of each, and why they differ.",
+      },
     ],
   },
   {
     title: "Data",
     pages: [
-      { slug: "database", source: "database", title: "Database" },
-      { slug: "migrations", source: "migrations", title: "Migrations" },
-      { slug: "migration-safety", source: "migration-safety", title: "Migration safety" },
-      { slug: "validation", source: "validation", title: "Model validation & transactions" },
-      { slug: "fields", source: "fields", title: "Field types" },
+      {
+        slug: "database",
+        source: "database",
+        title: "Database",
+        description:
+          "Use GORM with SQLite, PostgreSQL or MySQL in a Gombit app: drivers, pool defaults, how errors map to API responses, deletes, and what is tested on each.",
+      },
+      {
+        slug: "migrations",
+        source: "migrations",
+        title: "Migrations",
+        description:
+          "Versioned SQL migrations generated from your GORM models with Atlas: make, review, apply, roll back, check and repair them with gombit db.",
+      },
+      {
+        slug: "migration-safety",
+        source: "migration-safety",
+        title: "Migration safety",
+        description:
+          "Classify which migrations destroy data, record it in a manifest, and have a deployment verify it against the SQL before applying it.",
+      },
+      {
+        slug: "validation",
+        source: "validation",
+        title: "Model validation & transactions",
+        description:
+          "Enforce domain rules once for both the API and the admin: model Validate hooks, transactions with app.Tx, and optimistic locking.",
+      },
+      {
+        slug: "fields",
+        source: "fields",
+        title: "Field types",
+        description:
+          "The field types a Gombit model can have, from strings, enums and UUIDs to files and relations, with their constraints and make resource tokens.",
+      },
     ],
   },
   {
     title: "Contract",
     pages: [
-      { slug: "contract", source: "contract", title: "Contract & validation" },
-      { slug: "app-contract", source: "app-contract", title: "Application contract" },
-      { slug: "openapi", source: "openapi", title: "OpenAPI" },
-      { slug: "typescript-client", source: "client", title: "TypeScript client" },
+      {
+        slug: "contract",
+        source: "contract",
+        title: "Contract & validation",
+        description:
+          "How Gombit types its HTTP API: Huma handlers, the data and error envelopes, validation tags, and how application errors map to status codes.",
+      },
+      {
+        slug: "app-contract",
+        source: "app-contract",
+        title: "Application contract",
+        description:
+          "A machine-readable description of a Gombit app that a deployment platform or CI reads to build, health-check and migrate it.",
+      },
+      {
+        slug: "openapi",
+        source: "openapi",
+        title: "OpenAPI",
+        description:
+          "Gombit emits OpenAPI 3.1 from your Go handlers: the live document, the interactive /docs page, and writing the spec to disk.",
+      },
+      {
+        slug: "typescript-client",
+        source: "client",
+        title: "TypeScript client",
+        description:
+          "Generate TypeScript types and a typed fetch client from a Go API's OpenAPI document, and fail CI when the two drift apart.",
+      },
     ],
   },
   {
     title: "Frontend",
     pages: [
-      { slug: "frontend", source: "frontend", title: "React frontend" },
-      { slug: "frontend-mui", source: "frontend-mui", title: "MUI preset" },
-      { slug: "deployment", source: "build", title: "Deployment" },
+      {
+        slug: "frontend",
+        source: "frontend",
+        title: "React frontend",
+        description:
+          "The Vite, React and TypeScript app that gombit new writes: its layout, routing, forms, the generated API client, and how login works.",
+      },
+      {
+        slug: "frontend-mui",
+        source: "frontend-mui",
+        title: "MUI preset",
+        description:
+          "Scaffold a Gombit frontend with Material UI: what --ui mui generates, how list and form pages look, and how it works with either auth mode.",
+      },
+      {
+        slug: "deployment",
+        source: "build",
+        title: "Deployment",
+        description:
+          "Ship a Gombit app as a single Go binary with its React frontend embedded, or deploy the API and the frontend separately.",
+      },
     ],
   },
   {
     title: "Auth & admin",
     pages: [
-      { slug: "authentication", source: "auth", title: "Authentication & accounts" },
-      { slug: "authentication-cookie", source: "auth-cookie", title: "Cookie auth & CSRF" },
-      { slug: "admin", source: "admin", title: "Admin" },
+      {
+        slug: "authentication",
+        source: "auth",
+        title: "Authentication & accounts",
+        description:
+          "Accounts in a Go app with Gombit: login and refresh tokens, sessions, email verification, password reset, MFA, OIDC sign-in, throttling and an audit trail.",
+      },
+      {
+        slug: "authentication-cookie",
+        source: "auth-cookie",
+        title: "Cookie auth & CSRF",
+        description:
+          "HttpOnly cookie sessions with CSRF protection in Gombit: the threat model, the endpoints, webhook exemptions and configuration.",
+      },
+      {
+        slug: "admin",
+        source: "admin",
+        title: "Admin",
+        description:
+          "A Django-style admin for Go: register a GORM model and get list, search, create, edit and delete pages at /admin/, with permissions and groups.",
+      },
     ],
   },
   {
     title: "Testing",
     pages: [
-      { slug: "fault-injection", source: "testing/fault-injection", title: "Fault injection & chaos" },
+      {
+        slug: "fault-injection",
+        source: "testing/fault-injection",
+        title: "Fault injection & chaos",
+        description:
+          "How Gombit is tested against failing databases, dropped connections and dead dependencies, and how to run the fault and chaos suites.",
+      },
     ],
   },
   {
     title: "Upgrading",
     pages: [
-      { slug: "upgrade", source: "upgrade", title: "Upgrading Gombit" },
-      { slug: "upgrade-notes", source: "upgrade-notes", title: "Upgrade notes" },
-      { slug: "compatibility", source: "compatibility", title: "Compatibility policy" },
+      {
+        slug: "upgrade",
+        source: "upgrade",
+        title: "Upgrading Gombit",
+        description:
+          "Upgrade a Gombit app between framework versions: plan it with a dry run, apply it, then fix deprecated APIs, configuration and generated code.",
+      },
+      {
+        slug: "upgrade-notes",
+        source: "upgrade-notes",
+        title: "Upgrade notes",
+        description:
+          "What each Gombit release asks of an app that upgrades to it: breaking changes, manual steps and new defaults, newest release first.",
+      },
+      {
+        slug: "compatibility",
+        source: "compatibility",
+        title: "Compatibility policy",
+        description:
+          "What a Gombit release may change, how deprecations are announced, and how long upgrade rules and codemods are supported.",
+      },
       {
         slug: "model-first-resources",
         source: "migration-model-first-resources",
         title: "Model-first resources (v0.2)",
+        description:
+          "Move resources with a hand-edited handler.go to the model-first layout, where the DTOs and CRUD handlers are generated from the model.",
       },
     ],
   },
@@ -146,6 +337,10 @@ function rewriteLinks(markdown, rewrite) {
   );
 }
 
+function readIfExists(path) {
+  return existsSync(path) ? readFileSync(path, "utf-8") : undefined;
+}
+
 function sync() {
   if (!existsSync(docsSrc)) {
     throw new Error(
@@ -153,6 +348,17 @@ function sync() {
         `Set GOMBIT_DOCS_DIR to the gombit repo's docs/ directory.`,
     );
   }
+  // A page keeps its date until its text changes, so the sitemap's lastmod is
+  // the date of a real change and not of the last sync.
+  const lastmod = new Map(
+    pages.map((page) => [page.slug, { text: readIfExists(resolve(outDir, `${page.slug}.md`)) }]),
+  );
+  for (const page of JSON.parse(readIfExists(manifestPath) ?? "[]").flatMap((g) => g.pages)) {
+    const previous = lastmod.get(page.slug);
+    if (previous) previous.date = page.lastmod;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
@@ -161,13 +367,15 @@ function sync() {
     const pageDir = page.source.includes("/") ? page.source.slice(0, page.source.lastIndexOf("/")) : "";
     const rewritten = rewriteLinks(raw, (target) => rewriteLink(target, pageDir));
     writeFileSync(resolve(outDir, `${page.slug}.md`), rewritten);
+    const previous = lastmod.get(page.slug);
+    page.lastmod = previous.date && previous.text === rewritten ? previous.date : today;
   }
 
   const manifest = GROUPS.map((g) => ({
     title: g.title,
-    pages: g.pages.map((p) => ({ slug: p.slug, title: p.title })),
+    pages: g.pages.map(({ slug, title, description, lastmod }) => ({ slug, title, description, lastmod })),
   }));
-  writeFileSync(resolve(root, "src/content/docs-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
   console.log(`sync-docs: wrote ${pages.length} docs + manifest from ${docsSrc}`);
 }
