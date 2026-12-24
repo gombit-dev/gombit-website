@@ -9,6 +9,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# One run at a time, tests included, and never cancelled mid-flight. On the
+# deploy job alone this let an older commit whose tests finished later deploy
+# over a newer one.
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: false
+
 jobs:
   test:
     name: Test (deploy gate)
@@ -32,10 +39,6 @@ jobs:
     environment:
       name: production
       url: https://gombit.dev
-    # Never run two deploys at once, and don't cancel one mid-flight.
-    concurrency:
-      group: fly-deploy
-      cancel-in-progress: false
     env:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       IMAGE: registry.fly.io/gombit-website:${{ github.sha }}
